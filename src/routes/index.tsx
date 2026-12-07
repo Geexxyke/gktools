@@ -11,6 +11,7 @@ import {
   Film,
   ImageDown,
   ImageUp,
+  IdCard,
   Layers,
   Link as LinkIcon,
   Repeat,
@@ -28,6 +29,7 @@ const FileZipper = lazy(() => import("@/components/FileZipper").then((m) => ({ d
 const BgRemover = lazy(() => import("@/components/BgRemover").then((m) => ({ default: m.BgRemover })));
 const FileConverter = lazy(() => import("@/components/FileConverter").then((m) => ({ default: m.FileConverter })));
 const ImageHost = lazy(() => import("@/components/ImageHost").then((m) => ({ default: m.ImageHost })));
+const IdentityGenerator = lazy(() => import("@/components/IdentityGenerator").then((m) => ({ default: m.IdentityGenerator })));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -72,7 +74,7 @@ export const Route = createFileRoute("/")({
 });
 
 type Section = "home" | "tools" | "about";
-type AddonId = "meme" | "image" | "blur" | "video" | "zip" | "bg" | "convert" | "host";
+type AddonId = "meme" | "image" | "blur" | "video" | "zip" | "bg" | "convert" | "host" | "identity";
 
 type Addon = {
   id: AddonId;
@@ -157,6 +159,15 @@ const addons: Addon[] = [
     heading: "Image to URL",
     sub: "Drop an image in, copy the direct link, and paste it anywhere an image URL is expected.",
   },
+  {
+    id: "identity",
+    name: "Identity Generator",
+    tag: "Generator",
+    Icon: IdCard,
+    desc: "Create a synthetic profile with a nationality-matched name, address, birth date and AI-generated face.",
+    heading: "Identity Generator",
+    sub: "Generate a fictional profile, copy every detail, and download a gender-matched AI face.",
+  },
 ];
 
 
@@ -204,7 +215,7 @@ function Home() {
             <PageHead
               label="Tools"
               title="Media utilities"
-              desc="Media processing stays on your device. Image to URL uploads only the images you choose to share."
+              desc="Media processing stays on your device. Image to URL and Identity Generator use external services only for the content you request."
             />
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {addons.map((a) => (
@@ -240,6 +251,7 @@ function Home() {
             {active.id === "bg" && <BgRemover />}
             {active.id === "convert" && <FileConverter />}
             {active.id === "host" && <ImageHost />}
+            {active.id === "identity" && <IdentityGenerator />}
             </Suspense>
           </section>
         )}
