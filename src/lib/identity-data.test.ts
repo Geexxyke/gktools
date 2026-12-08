@@ -42,8 +42,8 @@ describe("createIdentityCore", () => {
       now,
     );
 
-    expect(result.birthDateIso).toBe("2008-01-01");
-    expect(result.age).toBe(18);
-    expect(result.faceAgeRange).toBe("1-21");
+    expect(result.birthDateIso).toBe("2005-01-01");
+    expect(result.age).toBe(21);
+    expect(result.faceAgeRange).toBe("21-35");
   });
 });

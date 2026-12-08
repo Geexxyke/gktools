@@ -269,7 +269,7 @@ export function createIdentityCore(
   const family = pick(familyList, random);
   const fullName = input.nationality === "hungarian" ? `${family} ${given}` : `${given} ${family}`;
 
-  const age = 18 + Math.floor(random() * 58);
+  const age = 21 + Math.floor(random() * 35);
   const year = now.getUTCFullYear() - age;
   const month = Math.floor(random() * 12);
   const day = 1 + Math.floor(random() * 28);
@@ -290,7 +290,7 @@ export function createIdentityCore(
     : pick(INTERNATIONAL_ADDRESSES[input.country as Exclude<CountryCode, "HU">], random);
 
   const faceAgeRange: FaceAgeRange =
-    actualAge <= 21 ? "1-21" : actualAge <= 35 ? "21-35" : actualAge <= 50 ? "34-50" : "49-100";
+    actualAge <= 35 ? "21-35" : actualAge <= 50 ? "34-50" : "49-100";
 
   return {
     fullName,

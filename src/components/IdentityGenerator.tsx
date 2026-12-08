@@ -249,7 +249,7 @@ export function IdentityGenerator() {
                 <DataField label="Date of birth" value={`${identity.birthDate} · ${identity.age} years`} copied={copied === "birth"} onCopy={() => void copy("birth", identity.birthDate)} />
                 <DataField
                   label="Temporary phone"
-                  value={identity.phone ?? "Not available for this country"}
+                  value={identity.phone ?? "Available on esimplus.me"}
                   copied={copied === "phone"}
                   onCopy={identity.phone ? () => void copy("phone", identity.phone!) : undefined}
                   icon={<Phone className="size-3.5" />}

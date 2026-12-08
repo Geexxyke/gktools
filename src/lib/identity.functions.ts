@@ -65,21 +65,34 @@ async function fetchHungarianAddress(query: string): Promise<{ address: string; 
   };
 }
 
-async function fetchFace(gender: Gender, race: string, age: string): Promise<string> {
+async function loadFaceIds(gender: Gender, race: string, age: string): Promise<string[]> {
   const response = await fetch("https://thispersonnotexist.org/load-faces", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ type: gender === "female" ? "F" : "M", age, race, emotion: "neutral" }),
-    signal: AbortSignal.timeout(20000),
+    body: JSON.stringify({ type: gender === "female" ? "F" : "M", age, race, emotion: "none" }),
+    signal: AbortSignal.timeout(15000),
   });
-  if (!response.ok) throw new Error("Face service unavailable");
-
+  if (!response.ok) return [];
   const payload = (await response.json()) as { fc?: unknown };
-  if (!Array.isArray(payload.fc) || typeof payload.fc[0] !== "string") {
-    throw new Error("Face service returned no images");
+  return Array.isArray(payload.fc) ? payload.fc.filter((id): id is string => typeof id === "string") : [];
+}
+
+async function fetchFace(gender: Gender, race: string, age: string): Promise<string> {
+  // Some filter combinations return no faces; widen the filters step by step.
+  const attempts: Array<[string, string]> = [
+    [race, age],
+    ["none", age],
+    ["none", "34-50"],
+    ["none", "none"],
+  ];
+  let ids: string[] = [];
+  for (const [r, a] of attempts) {
+    ids = await loadFaceIds(gender, r, a);
+    if (ids.length) break;
   }
-  const imageId = payload.fc[Math.floor(Math.random() * Math.min(payload.fc.length, 8))];
-  if (typeof imageId !== "string" || !/^[A-Za-z0-9_-]+$/.test(imageId)) {
+  if (!ids.length) throw new Error("Face service returned no images");
+  const imageId = ids[Math.floor(Math.random() * Math.min(ids.length, 8))];
+  if (typeof imageId !== "string" || !/^[A-Za-z0-9_+\-]+={0,2}$/.test(imageId)) {
     throw new Error("Face service returned an invalid image");
   }
 
@@ -151,7 +164,7 @@ export const generateIdentity = createServerFn({ method: "POST" })
     if (!faceDataUrl) notices.push("The face service did not respond. Use its link below or generate again.");
 
     const phone = phoneResult.status === "fulfilled" ? phoneResult.value : { phone: null, url: PHONE_PAGE_URL };
-    if (!phone.phone) notices.push("No temporary number is currently available for this country; use the link instead.");
+    if (!phone.phone) notices.push("The temporary number list could not be loaded here; open it with Click here.");
 
     return {
       ...core,
